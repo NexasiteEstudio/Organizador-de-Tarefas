@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizador de Tarefas com Fundo</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: url("https://images.unsplash.com/photo-1682686578023-dc680e7a3aeb?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D") 
+                  no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.5);
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    header h1 {
+      font-size: 2em;
+      margin-bottom: 5px;
+      color: #ffffff;
+    }
+
+    header p {
+      font-size: 1em;
+      font-style: italic;
+      color: #f0f0f0;
+    }
+
+    .input-area {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 1000;
+      background: rgba(0,0,0,0.8);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ccc;
+      background: #ffffff;
+      color: #000;
+      border-radius: 10px;
+      outline: none;
+      font-size: 1em;
+      transition: 0.3s;
+    }
+
+    .input-area input:focus {
+      border-color: #000;
+      box-shadow: 0 0 10px #000;
+    }
+
+    .input-area button {
+      padding: 10px 16px;
+      background: #000;
+      border: none;
+      color: #fff;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .input-area button:hover {
+      background: #222;
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+
+    ul {
+      position: fixed;
+      top: 170px;
+      right: 20px;
+      max-width: 300px;
+      list-style: none;
+      padding: 0;
+      z-index: 1000;
+    }
+
+    li {
+      background: rgba(0,0,0,0.6);
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #000;
+      box-shadow: 0 4px 10px rgba(41,37,36,0.5);
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    li:hover {
+      transform: scale(1.02);
+    }
+
+    li div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    li button {
+      background: #181514;
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: 0.2s;
+    }
+
+    li button:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .hora {
+      font-size: 0.75em;
+      color: #e0e0e0;
+      margin-top: 4px;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0,0,0,0.5);
+      color: #f1eded;
+      margin-top: auto;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Meu Organizador de Tarefas</h1>
+    <p>Organize seu dia com foco e disciplina 🔥</p>
+  </header>
+
+  <div class="input-area">
+    <input type="text" id="tarefaInput" placeholder="Digite uma nova tarefa...">
+    <button id="addBtn">Adicionar</button>
+  </div>
+
+  <ul id="listaTarefas"></ul>
+
+  <footer>
+    &copy; 2025 - PWA Lista de Tarefas
+  </footer>
+
+  <script>
+    const input = document.getElementById("tarefaInput");
+    const addBtn = document.getElementById("addBtn");
+    const lista = document.getElementById("listaTarefas");
+
+    function addTarefaNaTela(texto, hora, id) {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div>
+          <span>${texto}</span>
+          <div class="hora">Adicionado: ${hora}</div>
+        </div>
+        <button>🗑</button>
+      `;
+
+      li.querySelector("button").addEventListener("click", () => {
+        li.remove();
+        removerTarefa(id);
+      });
+
+      lista.appendChild(li);
+    }
+
+    function salvarTarefa(tarefa, hora) {
+      const tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const id = Date.now(); // ID único
+      const dataCriacao = Date.now(); // timestamp de criação
+      tarefas.push({ id, texto: tarefa, hora, dataCriacao });
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      return id;
+    }
+
+    function removerTarefa(id) {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      tarefas = tarefas.filter(t => t.id !== id);
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+    }
+
+    // Função que remove automaticamente tarefas com mais de 2 dias
+    function removerTarefasExpiradas() {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const agora = Date.now();
+      const doisDias = 2 * 24 * 60 * 60 * 1000; // 2 dias em ms
+      tarefas = tarefas.filter(t => (agora - t.dataCriacao) < doisDias);
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      return tarefas;
+    }
+
+    function adicionarTarefa() {
+      const valor = input.value.trim();
+      if(valor) {
+        const agora = new Date();
+        const hora = agora.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        const id = salvarTarefa(valor, hora);
+        addTarefaNaTela(valor, hora, id);
+        input.value = "";
+      }
+    }
+
+    addBtn.addEventListener("click", adicionarTarefa);
+    input.addEventListener("keypress", e => {
+      if(e.key === "Enter") adicionarTarefa();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const tarefas = removerTarefasExpiradas();
+      tarefas.forEach(t => addTarefaNaTela(t.texto, t.hora, t.id));
+    });
+  </script>
+
+</body>
+</html>
